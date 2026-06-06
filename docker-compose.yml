@@ -1,0 +1,48 @@
+# 한 번의 명령(docker compose up)으로 MySQL + 백엔드 + 프론트엔드를 모두 실행합니다.
+services:
+
+  # 1) MySQL 데이터베이스
+  mysql:
+    image: mysql:8.0
+    container_name: asset-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: "1234"      # root 비밀번호
+      MYSQL_DATABASE: "assetdb"         # 시작 시 자동 생성할 DB
+      TZ: Asia/Seoul
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql        # 데이터 영속화 (컨테이너 지워도 데이터 유지)
+    healthcheck:                          # MySQL이 "준비 완료"인지 검사
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p1234"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # 2) 백엔드 (Spring Boot)
+  backend:
+    build: ./backend
+    container_name: asset-backend
+    environment:
+      # 컨테이너 안에서는 DB 주소가 localhost가 아니라 서비스명 'mysql'
+      DB_URL: "jdbc:mysql://mysql:3306/assetdb?serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
+      DB_USERNAME: "root"
+      DB_PASSWORD: "1234"
+      JWT_SECRET: "v3ry-s3cr3t-k3y-f0r-jwt-sign1ng-must-b3-l0ng3r-th4n-th1s"
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy        # MySQL이 준비된 뒤에 백엔드 시작
+
+  # 3) 프론트엔드 (React 빌드 + nginx)
+  frontend:
+    build: ./frontend
+    container_name: asset-frontend
+    ports:
+      - "3000:80"                          # 브라우저에서 http://localhost:3000 접속
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:
