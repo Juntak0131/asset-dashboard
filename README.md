@@ -1,6 +1,6 @@
 # 🖥️ Asset Dashboard — 컴퓨팅 자산 관리 대시보드
 
-> 백엔드실무프로젝트 기말 대체 과제 | 2026년 1학기 | 동양미래대학교
+> 백엔드실무프로젝트 기말 미니 프로젝트 | 2026년 1학기 | 동양미래대학교
 
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.8-6DB33F?style=flat&logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)
